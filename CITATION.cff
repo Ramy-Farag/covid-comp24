@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this implementation in your research, please cite the paper below."
+title: "EfficientNet-SAM for pulmonary CT classification"
+type: software
+repository-code: "https://github.com/Ramy-Farag/covid-comp24"
+authors:
+  - given-names: Ramy
+    family-names: Farag
+preferred-citation:
+  type: conference-paper
+  title: "EfficientNet-SAM: A Novel EffecientNet with Spatial Attention Mechanism for COVID-19 Detection in Pulmonary CT Scans"
+  authors:
+    - given-names: "Ramy"
+      family-names: "Farag"
+    - given-names: "Parth"
+      family-names: "Upadhay"
+    - given-names: "Jacket"
+      family-names: "Demby's"
+    - given-names: "Yixiang"
+      family-names: "Gao"
+    - given-names: "Katherin"
+      family-names: "Garces Montoya"
+    - given-names: "Seyed Mohamad Ali"
+      family-names: "Tousi"
+    - given-names: "Gbenga"
+      family-names: "Omotara"
+    - given-names: "Guilherme N."
+      family-names: "DeSouza"
+  collection-title: "2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)"
+  year: 2024
+  start: 5200
+  end: 5206
+  doi: "10.1109/CVPRW63382.2024.00528"

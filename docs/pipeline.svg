@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 222" width="1000" height="222" role="img" aria-labelledby="title desc">
+  <title id="title">From a CT volume to a scan score</title>
+  <desc id="desc">Estimate lung area, select a contiguous half of the volume, apply spatial attention to each sampled slice and average its probability with the others.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="0.4">
+      <stop stop-color="#102b43"/><stop offset="1" stop-color="#0e1d30"/>
+    </linearGradient>
+    <linearGradient id="scan" x2="0.7" y2="1">
+      <stop stop-color="#9ae6ea"/><stop offset="1" stop-color="#528cba"/>
+    </linearGradient>
+    <radialGradient id="hot">
+      <stop stop-color="#fff2b1"/><stop offset=".33" stop-color="#ffc367"/><stop offset=".68" stop-color="#41c6c2"/><stop offset="1" stop-color="#1c4663"/>
+    </radialGradient>
+    <pattern id="cells" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 12V0H12" fill="none" stroke="#0e273d" stroke-width="3"/>
+    </pattern>
+    <g id="arrow" fill="none" stroke="#7c9db2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0H61m-7-7 7 7-7 7"/>
+    </g>
+    <g id="slice">
+      <ellipse rx="57" ry="33" fill="#295374" stroke="#87c6de" stroke-width="1.6"/>
+    </g>
+    <path id="lung" d="M-10-13 C-19-24-43-11-44 4 Q-44 18-25 16 C-7 15-13 8-7 3 Q-3-3-10-13Z" fill="#102e46"/>
+    <g id="bar">
+      <rect width="124" height="7" rx="3.5" fill="#304d65"/>
+    </g>
+    <circle id="v" r="6" fill="#193e55" stroke="#6fdcd9" stroke-width="2"/>
+  </defs>
+  <rect width="1000" height="222" rx="16" fill="url(#night)"/>
+  <g transform="translate(132,61)">
+    <use xlink:href="#slice" y="45"/><use xlink:href="#slice" y="30"/><use xlink:href="#slice" y="15"/>
+    <ellipse rx="57" ry="33" fill="url(#scan)" stroke="#c8f6fa" stroke-width="1.8"/>
+    <use xlink:href="#lung"/><use xlink:href="#lung" transform="scale(-1 1)"/>
+    <ellipse cy="17" rx="7" ry="4" fill="#dbf6f8"/>
+  </g>
+  <use xlink:href="#arrow" x="222" y="85"/>
+  <g transform="translate(305 30)">
+    <use xlink:href="#bar"/><use xlink:href="#bar" y="14"/><use xlink:href="#bar" y="28"/><use xlink:href="#bar" y="42"/>
+    <use xlink:href="#bar" y="56"/><use xlink:href="#bar" y="70"/><use xlink:href="#bar" y="84"/><use xlink:href="#bar" y="98"/>
+    <path stroke="#769cb9" d="M4 3.5h27m-27 14h48m-48 70h36m-36 14h18" stroke-width="7" stroke-linecap="round"/>
+    <path stroke="#69ded7" d="M4 31.5h86m-86 14h115m-115 14h103m-103 14h78" stroke-width="7" stroke-linecap="round"/>
+    <path d="M132 25h6v55h-6" stroke="#ffcb76" fill="none" stroke-width="2"/>
+  </g>
+  <use xlink:href="#arrow" x="473" y="85"/>
+  <g transform="translate(570 36)">
+    <rect x="-10" y="-8" width="108" height="96" rx="4" fill="#23425b" stroke="#709ab9"/>
+    <rect width="108" height="96" fill="#1c4663"/>
+    <ellipse cx="32" cy="51" rx="30" ry="44" fill="url(#hot)"/>
+    <ellipse cx="80" cy="44" rx="24" ry="34" fill="url(#hot)" opacity=".82"/>
+    <rect width="108" height="96" fill="url(#cells)" stroke="#6093ab"/>
+  </g>
+  <use xlink:href="#arrow" x="718" y="85"/>
+  <g transform="translate(818 85)">
+    <path d="M0-42 62 0 0-14M0 14 62 0 0 42M62 0H106" fill="none" stroke="#80a9bd" stroke-width="1.8"/>
+    <use xlink:href="#v" y="-42"/><use xlink:href="#v" y="-14"/><use xlink:href="#v" y="14"/><use xlink:href="#v" y="42"/>
+    <circle cx="62" r="15" fill="#143449" stroke="#6fdcd9" stroke-width="2"/>
+    <path d="M56-3h12m-12 6h12" stroke="#6fdcd9" stroke-width="2.5"/>
+    <circle cx="106" r="8" fill="#ffcb76"/>
+  </g>
+  <g font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle">
+    <g font-size="22" font-weight="bold" fill="#f3f9ff">
+      <text x="132" y="168">Pulmonary CT</text><text x="375" y="168">Slice selection</text>
+      <text x="622" y="168">Spatial attention</text><text x="866" y="168">Scan score</text>
+    </g>
+    <g font-size="17" fill="#b1cada">
+      <text x="132" y="194">Ordered slices</text><text x="375" y="194">Best 50% window</text>
+      <text x="622" y="194">One score per slice</text><text x="866" y="194">Mean probability</text>
+    </g>
+  </g>
+</svg>

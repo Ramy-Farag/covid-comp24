@@ -1,61 +1,91 @@
+# EfficientNet-SAM
 
-# EfficientNet-SAM: A Novel EfficientNet with Spatial Attention Mechanism for COVID-19 Detection in Pulmonary CT Scans
+**CVPR 2024 Workshops · DEF-AI-MIA** &nbsp; · &nbsp; [Paper (PDF)](https://openaccess.thecvf.com/content/CVPR2024W/DEF-AI-MIA/papers/Farag_EfficientNet-SAM_A_Novel_EffecientNet_with_Spatial_Attention_Mechanism_for_COVID-19_CVPRW_2024_paper.pdf) &nbsp; · &nbsp; [DOI](https://doi.org/10.1109/CVPRW63382.2024.00528) &nbsp; · &nbsp; [Training notebook](Training/Training.ipynb) &nbsp; · &nbsp; [Citation](#citation)
 
-## Overview
+How much of a pulmonary CT scan does a classifier need to see? We find the contiguous half of each scan with the largest estimated lung area, apply **spatial attention** to sampled slices, then average the slice probabilities to score the scan.
 
-Repository for the paper titled **"EfficientNet-SAM: A Novel EfficientNet with Spatial Attention Mechanism for COVID-19 Detection in Pulmonary CT Scans,"** presented at CVPR 2024. This project leverages the power of EfficientNet architecture enhanced with a Spatial Attention Mechanism (SAM) to detect COVID-19 from pulmonary CT scans.
+![CT slices pass through area-based selection and spatial attention. The mean of the slice probabilities gives one scan score.](docs/pipeline.svg)
 
-## Dependencies
+## Paper results
 
-Before running any code, ensure that you have all the necessary dependencies installed. You can find the required packages listed in `requirements.txt`. To install them, use the following command:
+The team placed **5th** in the [2024 COVID-19 Diagnosis Competition](https://ai-medical-image-analysis.github.io/4th/). Table 1 of the paper reports the following validation results.
+
+| Voting method | ROC AUC | Macro-F1 |
+| --- | ---: | ---: |
+| Simple average | 0.9713 | **93.67%** |
+| Ranked | **0.9717** | 93.35% |
+| Learner-based | 0.9645 | **93.67%** |
+
+The [released model](Training/model.py) uses **ECA-NFNet-L0** with a spatial attention layer. The notebook implements mean voting with 12 sampled slices per scan. The table summarizes the published EfficientNet-SAM experiments and should be cited as paper results.
+
+> [!NOTE]
+> This is research code for the challenge datasets. It has no clinical validation for patient care.
+
+## Quick start
+
+Use Python 3.12 in a fresh environment. These commands use a POSIX shell.
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/Ramy-Farag/covid-comp24.git
+cd covid-comp24
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 ```
 
-## Getting Started
+The [CPU tests](tests/test_pipeline.py) use synthetic inputs and random weights. They check slice loading, the attention model and scan-level voting without patient data or pretrained weights.
 
-This section for setting up the environment and running the implementation in this repository:
+## Data layout
 
-1. **Clone the Repository**: Start by cloning this repository to your local machine:
+Obtain the challenge data through the [organizers](https://ai-medical-image-analysis.github.io/4th/) under the applicable terms. Place the extracted directories under `data/`, or set `COV19D_ROOT` to their absolute parent path before launching Jupyter.
 
-   ```bash
-   git clone https://github.com/rmf3mc/covid-comp24
-   cd EfficientNet-SAM
-   ```
+| Input under the data root | Split markers | Positive class |
+| --- | --- | --- |
+| `challenge1_data/OriginalDatauncompressed/` | `train`, `valid` | `positive` |
+| `challenge2_data/dataset/` | `Train/annotated`, `Valid` | `cov_1` |
 
-2. **Install Dependencies**: As mentioned above, install the dependencies listed in `requirements.txt`.
+Keep the original directory names and case. Each scan folder should contain consecutively numbered slices beginning with `0.jpg`. Check the class counts printed by the filtering notebook. Keep images, manifests and any notebook outputs containing scan paths private.
 
-## Running the Project
+## Run the notebooks
 
-### Data Preparation
+Start `jupyter lab` from the repository root. Run each notebook from its own directory, in order.
 
-The first step involves preparing your data. We provide notebooks for selecting and filtering slices from pulmonary CT scans. Execute these notebooks in sequence:
+| Step | Notebook | Output |
+| --- | --- | --- |
+| 1 | [Slice selection](step0/SliceSelection.ipynb) | Cropped copies for area estimation and per-scan ranges under `files/` |
+| 2 | [Filtering](step0/Filtering.ipynb) | Manifests under `files/filtered/` after checking slice counts, readability and dimensions |
+| 3 | [Training](Training/Training.ipynb) | Separate best checkpoints by ROC AUC and macro-F1 under `checkpoints/` |
 
-1. **Slice Selection**:
-   Open and run the following notebook to select relevant slices:
-   
-   
-   jupyter notebook step0/a-SliceSelection.ipynb
-   
+The training loader reads **original JPEGs** from the selected ranges. It combines Challenge 1 training with both labeled Challenge 2 splits and holds out Challenge 1 validation. The model learns a spatial weight from the channel mean and maximum, blends the weighted and original features equally, then pools them for classification.
 
-2. **Filtering**:
-   After selecting slices, filter the data using the next notebook:
-   
-   jupyter notebook step0/b-Filtering.ipynb
-   
+[Training settings](Training/config.py) default to 384 × 384 inputs, 13 scans per batch and 100 epochs. Lower the two batch sizes for smaller GPUs. If you change the number of slices per scan, match the minimum in the filtering notebook and rerun it. The first training run requests pretrained weights through `timm`.
 
-### Model Training
+## Citation
 
-Once the data is prepared, proceed to train the model. The training process is managed through the following notebook:
+Ramy Farag and Parth Upadhay contributed equally. The [citation metadata](CITATION.cff) and BibTeX below follow the published title.
 
-1. **Training**:
-   Open and run the training notebook to start the model training process:
-   
-   jupyter notebook Training/Training.ipynb
-   
+<details>
+<summary>Copy BibTeX</summary>
 
+```bibtex
+@inproceedings{farag2024efficientnetsam,
+  author    = {Farag, Ramy and
+               Upadhay, Parth and
+               Demby's, Jacket and
+               Gao, Yixiang and
+               Garces Montoya, Katherin and
+               Tousi, Seyed Mohamad Ali and
+               Omotara, Gbenga and
+               DeSouza, Guilherme N.},
+  title     = {{EfficientNet-SAM: A Novel EffecientNet with Spatial Attention Mechanism for COVID-19 Detection in Pulmonary CT Scans}},
+  booktitle = {2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)},
+  pages     = {5200--5206},
+  year      = {2024},
+  doi       = {10.1109/CVPRW63382.2024.00528}
+}
+```
 
-## Credits
+</details>
 
-This project builds upon the work of Chih-Chung Hsu et al. in [SBBT_COV19D_2023](https://github.com/jesse1029/SBBT_COV19D_2023), winners of last year's competition. We express our gratitude for their contributions, which significantly inspired and facilitated the development of this project.
+The preprocessing builds on [SBBT_COV19D_2023](https://github.com/jesse1029/SBBT_COV19D_2023) by Chih-Chung Hsu and colleagues. The [earlier code snapshot](https://github.com/Ramy-Farag/covid-comp24/tree/42c44195358d3b0433eb207b6df667e0730d4794) preserves the original notebooks and environment paths.
