@@ -1,29 +1,29 @@
 # EfficientNet-SAM
 
-**CVPR 2024 Workshops · DEF-AI-MIA** &nbsp; · &nbsp; [Paper (PDF)](https://openaccess.thecvf.com/content/CVPR2024W/DEF-AI-MIA/papers/Farag_EfficientNet-SAM_A_Novel_EffecientNet_with_Spatial_Attention_Mechanism_for_COVID-19_CVPRW_2024_paper.pdf) &nbsp; · &nbsp; [DOI](https://doi.org/10.1109/CVPRW63382.2024.00528) &nbsp; · &nbsp; [Training notebook](Training/Training.ipynb) &nbsp; · &nbsp; [Citation](#citation)
+**CVPR 2024 Workshops · DEF-AI-MIA** · [Paper (PDF)](https://openaccess.thecvf.com/content/CVPR2024W/DEF-AI-MIA/papers/Farag_EfficientNet-SAM_A_Novel_EffecientNet_with_Spatial_Attention_Mechanism_for_COVID-19_CVPRW_2024_paper.pdf) · [DOI](https://doi.org/10.1109/CVPRW63382.2024.00528) · [Training notebook](Training/Training.ipynb) · [Citation](#citation)
 
-How much of a pulmonary CT scan does a classifier need to see? We find the contiguous half of each scan with the largest estimated lung area, apply **spatial attention** to sampled slices, then average the slice probabilities to score the scan.
+This project uses chest CT scans to study COVID-19 detection. The code selects a group of consecutive slices that covers half the scan and shows the most lung tissue. The model scores a sample of these slices and averages the scores for the whole scan.
 
-![CT slices pass through area-based selection and spatial attention. The mean of the slice probabilities gives one scan score.](docs/pipeline.svg)
+![The model selects a group of CT slices, uses spatial attention to score each one, then averages the scores.](docs/pipeline.svg)
 
-## Paper results
+## Results from the paper
 
-The team placed **5th** in the [2024 COVID-19 Diagnosis Competition](https://ai-medical-image-analysis.github.io/4th/). Table 1 of the paper reports the following validation results.
+Our team placed fifth in the [2024 COVID-19 Diagnosis Competition](https://ai-medical-image-analysis.github.io/4th/). These validation scores come from Table 1 of the paper.
 
 | Voting method | ROC AUC | Macro-F1 |
 | --- | ---: | ---: |
-| Simple average | 0.9713 | **93.67%** |
-| Ranked | **0.9717** | 93.35% |
-| Learner-based | 0.9645 | **93.67%** |
+| Simple average | 0.9713 | 93.67% |
+| Ranked | 0.9717 | 93.35% |
+| Learner-based | 0.9645 | 93.67% |
 
-The [released model](Training/model.py) uses **ECA-NFNet-L0** with a spatial attention layer. The notebook implements mean voting with 12 sampled slices per scan. The table summarizes the published EfficientNet-SAM experiments and should be cited as paper results.
+The paper reports results for EfficientNet-SAM. The [model in this repository](Training/model.py) uses ECA-NFNet-L0 with spatial attention. The notebook averages predictions from 12 slices per scan.
 
 > [!NOTE]
-> This is research code for the challenge datasets. It has no clinical validation for patient care.
+> This code is for research only. It has not been validated for clinical use.
 
 ## Quick start
 
-Use Python 3.12 in a fresh environment. These commands use a POSIX shell.
+Use Python 3.12. Run these commands in Bash.
 
 ```bash
 git clone https://github.com/Ramy-Farag/covid-comp24.git
@@ -34,36 +34,39 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-The [CPU tests](tests/test_pipeline.py) use synthetic inputs and random weights. They check slice loading, the attention model and scan-level voting without patient data or pretrained weights.
+The [CPU tests](tests/test_pipeline.py) check how the code loads slices, scores them and combines the scores. They use synthetic data, so you can run them without CT scans or pretrained weights.
 
 ## Data layout
 
-Obtain the challenge data through the [organizers](https://ai-medical-image-analysis.github.io/4th/) under the applicable terms. Place the extracted directories under `data/`, or set `COV19D_ROOT` to their absolute parent path before launching Jupyter.
+Request the data from the [challenge organizers](https://ai-medical-image-analysis.github.io/4th/). Unpack both datasets into `data/`. If you store them elsewhere, set `COV19D_ROOT` to the full path of the folder that contains both datasets before you start Jupyter.
 
-| Input under the data root | Split markers | Positive class |
+| Folder | Training and validation folders | Positive label |
 | --- | --- | --- |
 | `challenge1_data/OriginalDatauncompressed/` | `train`, `valid` | `positive` |
 | `challenge2_data/dataset/` | `Train/annotated`, `Valid` | `cov_1` |
 
-Keep the original directory names and case. Each scan folder should contain consecutively numbered slices beginning with `0.jpg`. Check the class counts printed by the filtering notebook. Keep images, manifests and any notebook outputs containing scan paths private.
+Keep the folder names and capitalization as shown. Number the slices in each scan `0.jpg`, `1.jpg`, `2.jpg` and so on. Keep the images, file lists and any output that shows scan paths private.
 
 ## Run the notebooks
 
-Start `jupyter lab` from the repository root. Run each notebook from its own directory, in order.
+Run `jupyter lab` from the project folder. Open each notebook in its own folder and run the cells in order.
 
-| Step | Notebook | Output |
+| Step | Notebook | What it does |
 | --- | --- | --- |
-| 1 | [Slice selection](step0/SliceSelection.ipynb) | Cropped copies for area estimation and per-scan ranges under `files/` |
-| 2 | [Filtering](step0/Filtering.ipynb) | Manifests under `files/filtered/` after checking slice counts, readability and dimensions |
-| 3 | [Training](Training/Training.ipynb) | Separate best checkpoints by ROC AUC and macro-F1 under `checkpoints/` |
+| 1 | [Slice selection](step0/SliceSelection.ipynb) | Uses cropped images to estimate lung area and saves the slice ranges in `files/`. |
+| 2 | [Filtering](step0/Filtering.ipynb) | Checks slice counts, image sizes and readability. Saves the file lists in `files/filtered/`. |
+| 3 | [Training](Training/Training.ipynb) | Saves the models with the best ROC AUC and macro-F1 scores in `checkpoints/`. |
 
-The training loader reads **original JPEGs** from the selected ranges. It combines Challenge 1 training with both labeled Challenge 2 splits and holds out Challenge 1 validation. The model learns a spatial weight from the channel mean and maximum, blends the weighted and original features equally, then pools them for classification.
+Check the number of scans in each class after filtering. Training uses the original JPEGs from the Challenge 1 training set and both labeled Challenge 2 sets. The notebook uses the Challenge 1 validation set to evaluate the model.
 
-[Training settings](Training/config.py) default to 384 × 384 inputs, 13 scans per batch and 100 epochs. Lower the two batch sizes for smaller GPUs. If you change the number of slices per scan, match the minimum in the filtering notebook and rerun it. The first training run requests pretrained weights through `timm`.
+The [default settings](Training/config.py) use 384 × 384 images, 13 scans per batch and 100 epochs. The first run downloads pretrained weights through `timm`.
+
+- If you run out of GPU memory, lower `batch_size` and `valid_batch_size`.
+- If you change `slices_per_scan`, use the same value in the filtering notebook and run it again.
 
 ## Citation
 
-Ramy Farag and Parth Upadhay contributed equally. The [citation metadata](CITATION.cff) and BibTeX below follow the published title.
+Ramy Farag and Parth Upadhay contributed equally. See [CITATION.cff](CITATION.cff) or copy the BibTeX below.
 
 <details>
 <summary>Copy BibTeX</summary>
@@ -88,4 +91,4 @@ Ramy Farag and Parth Upadhay contributed equally. The [citation metadata](CITATI
 
 </details>
 
-The preprocessing builds on [SBBT_COV19D_2023](https://github.com/jesse1029/SBBT_COV19D_2023) by Chih-Chung Hsu and colleagues. The [earlier code snapshot](https://github.com/Ramy-Farag/covid-comp24/tree/42c44195358d3b0433eb207b6df667e0730d4794) preserves the original notebooks and environment paths.
+The preprocessing code builds on [SBBT_COV19D_2023](https://github.com/jesse1029/SBBT_COV19D_2023) by Chih-Chung Hsu and colleagues. You can also view the [original notebooks](https://github.com/Ramy-Farag/covid-comp24/tree/42c44195358d3b0433eb207b6df667e0730d4794).
